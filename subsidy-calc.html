@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고용장려금 변화 계산기</title>
+<meta name="claude:search" content="장애인 고용장려금이 의무고용률 인상(2026년 3.1%, 2027년 3.3%, 2029년 3.5%)으로 얼마나 달라지는지 사업주가 직접 계산해 보는 계산기입니다. 상시근로자 수와 장애인 근로자 수를 넣으면 고용의무 인원, 장려금 기준인원, 지급인원과 월 장려금 감소액을 보여 줍니다. 버튼 하나로 화면 전체를 쉬운 문장으로 바꾸고 글자 크기를 고를 수 있으며, 짙은 청록 머리띠의 흰 바탕 화면입니다. 의무고용 계산기, 장려금 시뮬레이터.">
+<style>
+:root{color-scheme:light dark;--fs:14pt;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#eef3f3);--sub:light-dark(#3a4148,#c3cdcf);--teal:light-dark(#0b5d63,#7fd6db);--band:#0b5d63;--tint:light-dark(#e6f2f2,#132a2c);--rule:light-dark(#9aa3a8,#4d5b5e);--warn:light-dark(#a3260f,#ff9a85);--warnbg:light-dark(#fbeae6,#2e1713);--okc:light-dark(#0b5d63,#8fe3c0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:var(--fs);overflow-x:hidden}
+html,body{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em}
+:focus-visible{outline:4px solid #ffb000;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 표준 문장(.s)과 쉬운 문장(.e): 쉬운 설명 버튼을 켜면 화면 전체가 .e로 바뀜 */
+.e{display:none}body.ez .e{display:revert}body.ez .s{display:none}
+.pair p{margin:.2em 0}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:clamp(20px,4vw,48px) max(5vw,16px) 1em}
+header .in,.bar .in{max-width:1240px;margin:0 auto;display:grid;gap:1em}
+header h1{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:800;margin:0}
+header p{margin:0;max-width:44em}
+.privacy{font-weight:700}
+.bar{background:var(--band);color:#fff;padding:.4em max(5vw,16px) .9em;z-index:5}
+.bar .in{display:flex;flex-wrap:wrap;gap:.5em 1.4em;align-items:center}
+.tools{display:flex;flex-wrap:wrap;gap:.5em;align-items:center}
+.bar button{background:#fff;color:#0b5d63;border:2px solid #fff;border-radius:8px;min-height:44px;padding:.2em .8em;font-weight:700;cursor:pointer}
+.bar button[aria-pressed=true]{background:#0b5d63;color:#fff;border-color:#fff}
+@media(min-width:760px){.bar{position:sticky;top:0;box-shadow:0 2px 0 #00000033}html{scroll-padding-top:84px}}
+</style>
+<header>
+  <div class="in">
+    <h1>고용장려금 변화 계산기</h1>
+    <div class="pair">
+      <p class="s">장애인 의무고용률이 2026년 3.1%에서 2027년 3.3%(2029년 3.5%)로 오르면서 달라지는 고용의무 인원, 장려금 기준인원, 장려금 지급인원과 월 장려금액을 대표 월 1개월 기준으로 추정합니다.</p>
+      <p class="e">2027년부터 장애인을 고용해야 하는 비율이 올라가요. 그래서 고용장려금이 얼마나 줄어드는지 한 달 기준으로 미리 계산해 볼 수 있어요.</p>
+    </div>
+    <div class="pair privacy">
+      <p class="s">입력한 숫자는 이 화면 안에서만 계산하며 어디에도 저장하거나 보내지 않습니다.</p>
+      <p class="e">넣은 숫자는 이 화면 안에서만 계산해요. 저장하지 않고 어디로도 보내지 않아요.</p>
+    </div>
+  </div>
+</header>
+<div class="bar" role="group" aria-label="보기 설정">
+  <div class="in">
+    <div class="tools" role="group" aria-label="글자 크기">
+      <span>글자 크기</span>
+      <button type="button" data-fs="14pt" aria-pressed="true">작게</button>
+      <button type="button" data-fs="20px" aria-pressed="false">보통</button>
+      <button type="button" data-fs="24px" aria-pressed="false">크게</button>
+      <button type="button" data-fs="28px" aria-pressed="false">아주 크게</button>
+    </div>
+    <div class="tools"><button type="button" data-ez aria-pressed="false">쉬운 설명으로 보기</button></div>
+  </div>
+</div>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(5vw,16px);display:grid;gap:clamp(20px,3vw,40px)}
+@media(min-width:1100px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+fieldset{border:2px solid var(--rule);border-radius:10px;padding:1em;margin:0 0 1em}
+legend{font-weight:800;font-size:1.15rem;padding:0 .3em}
+.field{margin:0 0 1.2em}
+.field label{display:block;font-weight:700;margin-bottom:.25em}
+.field input,.field select{width:100%;max-width:14em;min-height:48px;font-size:1.1rem;padding:.2em .5em;border:2px solid var(--ink);border-radius:6px;background:var(--bg)}
+.field input[aria-invalid=true]{border-color:var(--warn);border-width:3px}
+.hint{color:var(--sub)}
+.err{color:var(--warn);font-weight:700;margin:.2em 0}
+details{border:2px solid var(--rule);border-radius:10px;margin:0 0 1em}
+summary{cursor:pointer;font-weight:800;font-size:1.1rem;padding:.7em 1em;min-height:48px}
+details>.body{padding:0 1em 1em}
+details fieldset{border:0;padding:0;margin:0}
+.grid2{display:grid;gap:0 1em;grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}
+.btn{min-height:48px;border-radius:8px;border:2px solid var(--teal);background:var(--bg);color:var(--teal);font-weight:800;padding:.2em 1em;cursor:pointer}
+.btn.main{background:var(--teal);color:var(--bg)}
+.btns{display:flex;flex-wrap:wrap;gap:.6em;margin:.5em 0 0}
+a{color:var(--teal);text-underline-offset:.2em}
+.ext-box{border:2px solid var(--teal);border-radius:10px;padding:1em;margin:0 0 1em}
+.ext-box h3{margin:0 0 .4em}.ext-box p{margin:.3em 0}
+.linkbtn{display:inline-block;max-width:100%;min-height:48px;line-height:1.3;padding:.65em 1em;border-radius:8px;background:var(--teal);color:var(--bg);font-weight:800;text-decoration:none}
+.linkbtn:hover{text-decoration:underline}
+</style>
+<main>
+<section aria-labelledby="h-in">
+  <h2 id="h-in">숫자 넣기</h2>
+  <form id="f" novalidate>
+    <fieldset>
+      <legend><span class="s">필수 입력</span><span class="e">꼭 넣어야 해요</span></legend>
+      <div class="field">
+        <label for="n"><span class="s">대표 월 상시근로자 수(명)</span><span class="e">한 달 동안 일하는 사람 수(명)</span></label>
+        <input id="n" type="number" inputmode="numeric" min="0" step="1" aria-describedby="n-h n-e">
+        <div id="n-h" class="pair hint">
+          <p class="s">그 달 16일 이상 근무하고 월 소정근로시간이 60시간 이상인 사람(장애인·비장애인 모두)을 셉니다. 중증장애인은 60시간 미만이어도 포함하며, 장려금 산정 제외자도 포함합니다.</p>
+          <p class="e">그 달에 16일 넘게 일하고, 한 달에 60시간 넘게 일하기로 한 사람을 모두 세요. 장애가 있든 없든 똑같아요. 중증장애인은 60시간이 안 돼도 세요. 장려금 계산에서 빼는 사람도 세요.</p>
+        </div>
+        <p id="n-e" class="err" hidden></p>
+      </div>
+      <div class="field">
+        <label for="d"><span class="s">대표 월 장애인 근로자 수(장려금 산정 대상, 명)</span><span class="e">장애인 노동자 수(장려금 계산에 들어가는 사람, 명)</span></label>
+        <input id="d" type="number" inputmode="numeric" min="0" step="1" aria-describedby="d-h d-e">
+        <div id="d-h" class="pair hint">
+          <p class="s">위와 같은 기준을 적용하되, 장려금 산정 제외자(최저임금 적용제외 인가 없이 최저임금 미만을 받는 사람, 고용보험 가입대상인데 가입하지 않은 사람)는 뺍니다. 실제 사람 수로 셉니다.</p>
+          <p class="e">위와 같은 기준으로 세요. 다만 이런 사람은 빼요. 허가 없이 최저임금보다 적게 받는 사람, 고용보험에 들어야 하는데 안 든 사람이에요. 사람 수 그대로 세요.</p>
+        </div>
+        <p id="d-e" class="err" hidden></p>
+      </div>
+    </fieldset>
+
+    <details id="s1">
+      <summary><span class="s">선택 1단계: 장애정도·성별 구성</span><span class="e">더 넣기 1: 중증·경증, 남자·여자 몇 명인지</span></summary>
+      <div class="body">
+        <div class="pair hint">
+          <p class="s">입력하면 금액 범위가 좁아지고, 고용의무 판단에 중증 2배수가 반영됩니다. 네 칸의 합계는 위의 장애인 근로자 수와 같아야 합니다.</p>
+          <p class="e">넣으면 금액이 더 정확해져요. 중증은 2명으로 세는 것도 계산에 들어가요. 네 칸을 더하면 위에 쓴 장애인 노동자 수와 같아야 해요.</p>
+        </div>
+        <fieldset>
+          <legend class="sr"><span class="s">장애정도·성별 구성 인원</span><span class="e">중증·경증, 남자·여자 인원</span></legend>
+          <div class="grid2">
+            <div class="field"><label for="sevM"><span class="s">중증 남성(명)</span><span class="e">중증 남자(명)</span></label><input id="sevM" type="number" inputmode="numeric" min="0" step="1"></div>
+            <div class="field"><label for="sevF"><span class="s">중증 여성(명)</span><span class="e">중증 여자(명)</span></label><input id="sevF" type="number" inputmode="numeric" min="0" step="1"></div>
+            <div class="field"><label for="mildM"><span class="s">경증 남성(명)</span><span class="e">경증 남자(명)</span></label><input id="mildM" type="number" inputmode="numeric" min="0" step="1"></div>
+            <div class="field"><label for="mildF"><span class="s">경증 여성(명)</span><span class="e">경증 여자(명)</span></label><input id="mildF" type="number" inputmode="numeric" min="0" step="1"></div>
+          </div>
+          <div class="field">
+            <label for="u60"><span class="s">이 중 월 소정근로 60시간 미만 중증장애인(명)</span><span class="e">이 중에 한 달 60시간 안 되게 일하는 중증장애인(명)</span></label>
+            <input id="u60" type="number" inputmode="numeric" min="0" step="1" aria-describedby="u60-h">
+            <div id="u60-h" class="pair hint">
+              <p class="s">월 60시간 미만 중증장애인은 고용의무 판단에서 2명이 아닌 1명으로 셉니다.</p>
+              <p class="e">한 달에 60시간 안 되게 일하는 중증장애인은 1명으로만 세요.</p>
+            </div>
+          </div>
+        </fieldset>
+        <p id="c-e" class="err" hidden></p>
+      </div>
+    </details>
+
+    <details id="s12">
+      <summary><span class="s">선택 1-2: 장려금 산정 제외자</span><span class="e">더 넣기 1-2: 장려금 계산에서 뺀 사람</span></summary>
+      <div class="body">
+        <div class="pair hint">
+          <p class="s">장려금 산정 제외자는 장려금 계산에서는 빠지지만, 상시근로자 수와 고용의무 이행 판단에는 포함됩니다. 여기 넣은 인원은 고용의무 판단에만 씁니다.</p>
+          <p class="e">장려금 계산에서 뺀 장애인도 '장애인을 몇 명 고용했나'를 볼 때는 세요. 여기 넣은 숫자는 그때만 써요. 장려금 금액에는 영향이 없어요.</p>
+        </div>
+        <fieldset>
+          <legend class="sr"><span class="s">장려금 산정 제외자 인원</span><span class="e">장려금 계산에서 뺀 사람 수</span></legend>
+          <div class="grid2">
+            <div class="field"><label for="exSev"><span class="s">산정 제외자 중 중증(명)</span><span class="e">뺀 사람 중 중증(명)</span></label><input id="exSev" type="number" inputmode="numeric" min="0" step="1"></div>
+            <div class="field"><label for="exMild"><span class="s">산정 제외자 중 경증(명)</span><span class="e">뺀 사람 중 경증(명)</span></label><input id="exMild" type="number" inputmode="numeric" min="0" step="1"></div>
+          </div>
+        </fieldset>
+      </div>
+    </details>
+
+    <section class="ext-box" aria-labelledby="h-ext">
+      <h3 id="h-ext"><span class="s">정확한 금액은 모의계산식에서</span><span class="e">정확한 금액은 이 사이트에서 계산해요</span></h3>
+      <div class="pair">
+        <p class="s">이 계산기는 장애인 근로자의 입사일과 월임금을 받지 않으므로 금액을 범위로 보여 줍니다. 사업장의 장애인 명부와 임금대장, 상시근로자 정보를 직접 넣어 정확한 금액을 보려면 e-신고서비스의 고용 부담(장려금) 모의계산식을 이용하십시오. 이 모의계산식은 2026년도(2027년 신고) 기준의 참고용 프로그램으로, 실제 신고 프로그램이 아니며 저장·인쇄 기능이 없습니다.</p>
+        <p class="e">이 계산기는 장애인 노동자 한 사람씩의 일 시작한 날과 월급을 받지 않아서, 금액을 범위로 보여 줘요. 우리 회사의 장애인 명단과 월급 대장을 넣어서 정확한 금액을 보려면 e-신고서비스의 모의계산식에서 계산해 보세요. 이 사이트는 2026년도(2027년 신고) 기준이에요. 참고용이라서 실제로 신고하는 곳은 아니고, 저장이나 인쇄는 안 돼요.</p>
+      </div>
+      <p><a class="linkbtn" href="https://www.esingo.or.kr/ersmImt.do?gbMenuId=BUS500#container" target="_blank" rel="noopener noreferrer">고용 부담(장려금) 모의계산식 바로가기</a></p>
+    </section>
+
+    <div class="btns">
+      <button type="submit" class="btn main"><span class="s">계산하기</span><span class="e">계산하기</span></button>
+      <button type="button" class="btn" id="ex"><span class="s">예시로 채워 보기</span><span class="e">예시 숫자 넣어 보기</span></button>
+      <button type="button" class="btn" id="clr"><span class="s">모두 지우기</span><span class="e">전부 지우기</span></button>
+    </div>
+  </form>
+</section>
+
+<style>
+#out h2{scroll-margin-top:20px}
+.hero{background:var(--tint);border-radius:12px;padding:1em 1.2em;margin:0 0 1.2em}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .5em;font-size:clamp(1.25rem,6.2vw,2.4rem);font-weight:800;line-height:1.15;color:var(--teal);margin:0 0 .3em;overflow-wrap:anywhere}
+.big.amt{display:block;font-size:clamp(1.1rem,5.2vw,2.1rem)}
+.big small{font-size:.45em;color:var(--ink);font-weight:700}
+table{border-collapse:collapse;width:100%;margin:0 0 1.2em}
+th,td{border-bottom:1px solid var(--rule);padding:.45em .4em;text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+thead th{border-bottom:3px solid var(--ink)}
+.box{border-left:6px solid var(--teal);padding:.2em 0 .2em 1em;margin:0 0 1.4em}
+.box.warn{border-color:var(--warn);background:var(--warnbg);padding:.6em 1em}
+.st-short{color:var(--warn);font-weight:800}.st-met{color:var(--okc);font-weight:800}
+.note{color:var(--sub)}
+.empty{border:2px dashed var(--rule);border-radius:12px;padding:1.2em}
+@media(max-width:760px){.stack thead{display:none}.stack tr{display:grid;padding-block:.5em;border-bottom:1px solid var(--rule)}.stack th,.stack td{border:0;padding:.15em 0;text-align:left}.stack th{font-size:1.05rem}.stack td{display:grid;grid-template-columns:min(7em,38%) minmax(0,1fr);column-gap:.4em;align-items:start}.stack td::before{content:attr(data-l);color:var(--sub)}body.ez .stack td[data-le]::before{content:attr(data-le)}}
+</style>
+<section id="out" aria-labelledby="h-out">
+  <h2 id="h-out" tabindex="-1">계산 결과</h2>
+  <div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
+  <div id="res">
+    <div class="empty pair">
+      <p class="s">필수 입력 두 칸(상시근로자 수, 장애인 근로자 수)을 채우면 결과가 여기에 표시됩니다.</p>
+      <p class="e">위의 두 칸에 숫자를 넣으면 여기에 결과가 나와요.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:3px solid var(--teal);max-width:1240px;margin:0 auto;padding:1.5em max(5vw,16px) 3em}
+footer h2{font-size:1.15rem;margin-top:1em}
+footer ul{padding-inline-start:1.2em}
+</style>
+<footer>
+  <h2><span class="s">꼭 읽어 주세요</span><span class="e">꼭 읽어 주세요</span></h2>
+  <div class="pair">
+    <p class="s">이 계산 결과는 참고용 추정치입니다. 실제 고용장려금 지급액은 한국장애인고용공단의 심사 결과에 따릅니다.</p>
+    <p class="e">여기 나온 숫자는 미리 짐작해 보는 숫자예요. 실제로 받는 돈은 한국장애인고용공단이 살펴보고 정해요.</p>
+  </div>
+  <h2><span class="s">계산 기준</span><span class="e">계산은 이렇게 했어요</span></h2>
+  <ul class="s">
+    <li>기간: 대표 월 1개월 기준이며, 연 환산은 12개월 같은 상태라고 가정한 값(×12)입니다. 고용의무 이행은 원래 연평균으로 판단하므로 대표 월 근사치입니다.</li>
+    <li>근로자 범위: 월 소정근로 60시간 미만인 사람은 상시근로자 수와 장애인 수에서 모두 빼되, 중증장애인은 포함합니다.</li>
+    <li>고용의무 인원: 상시근로자 수 × 의무고용률, 소수점 이하 버림. 상시근로자 50명 미만은 의무 없음.</li>
+    <li>고용의무 이행 판단: 장려금 산정 대상 장애인 + 산정 제외자, 중증장애인 2명으로 계산(월 60시간 미만 중증은 1명). 상시 100명 이상 사업주가 미달하면 부담금이 발생하고 장려금에서 차감됩니다(부담금 금액은 계산하지 않음).</li>
+    <li>장려금 기준인원: 상시근로자 수 × 의무고용률, 소수점 이하 올림(50명 미만도 적용). 지급인원 = 장려금 산정 대상 장애인 실인원 − 기준인원(중증 2배수 미적용).</li>
+    <li>지급단가: 경증 남성 35만 원, 경증 여성 50만 원, 중증 남성 70만 원, 중증 여성 90만 원. 월임금의 60%를 넘으면 월임금의 60%(1천 원 미만 버림). 이 계산기는 월임금을 받지 않아 60% 상한을 반영하지 않으므로 실제 금액이 더 낮을 수 있습니다.</li>
+  </ul>
+  <ul class="e">
+    <li>기간: 한 달만 보고 계산했어요. 1년 금액은 12달이 똑같다고 보고 12를 곱한 값이에요. 실제 의무는 1년 평균으로 보니까 조금 다를 수 있어요.</li>
+    <li>세는 사람: 한 달에 60시간이 안 되게 일하는 사람은 일하는 사람 수와 장애인 수에서 모두 빼요. 중증장애인은 시간이 짧아도 세요.</li>
+    <li>꼭 고용해야 하는 사람 수: 일하는 사람 수에 정해진 비율을 곱하고, 소수점 아래는 버려요. 일하는 사람이 50명보다 적으면 꼭 고용해야 하는 의무는 없어요.</li>
+    <li>의무를 지켰는지: 장려금 계산에 들어간 장애인과 계산에서 뺀 장애인을 더해요. 중증은 2명으로 세요(한 달 60시간 안 되면 1명). 100명 넘는 곳이 모자라면 부담금을 내고, 그만큼 장려금에서 빠져요. 부담금이 얼마인지는 계산하지 않았어요.</li>
+    <li>장려금 계산 기준 사람 수: 일하는 사람 수에 같은 비율을 곱하고 소수점 아래는 올려요. 50명보다 적은 곳도 똑같아요. 장려금 받는 사람 수는 장애인 수에서 이 기준 사람 수를 뺀 만큼이에요. 이때는 중증도 1명으로 세요.</li>
+    <li>한 사람당 장려금: 경증 남자 35만 원, 경증 여자 50만 원, 중증 남자 70만 원, 중증 여자 90만 원이에요. 월급의 60%보다 많으면 월급의 60%만 줘요. 이 계산기는 월급을 받지 않아서 이 제한을 계산하지 않았어요. 실제 금액이 더 적을 수 있어요.</li>
+  </ul>
+  <h2>기준값 출처(확인일 2026.12.15, 국가법령정보센터)</h2>
+  <ul>
+    <li>「장애인고용촉진 및 직업재활법」 제2조제5호, 제28조제1항, 제28조의3, 제30조제2항, 제33조제1·2항</li>
+    <li>같은 법 시행령 제5조, 제24조제3항, 제25조(의무고용률 2026년 1000분의 31, 2027~2028년 1000분의 33, 2029년 이후 1000분의 35, 2026.2.19. 공포·2027.1.1. 시행), 제26조의2</li>
+    <li>고용노동부 고시 「장애인고용장려금 지급기준」(제2025-32호, 2025.6.11. 시행) 제2조·제3조·별표</li>
+    <li>e-신고서비스 「고용 부담(장려금) 모의계산식」(<a href="https://www.esingo.or.kr/ersmImt.do?gbMenuId=BUS500#container" target="_blank" rel="noopener noreferrer">esingo.or.kr</a>): 2026년도(2027년 신고) 기준 참고용 프로그램, 실제 신고 프로그램이 아님(확인일 2026.12.14, 저장본 기준)</li>
+    <li>2027년 지급단가 개정 고시는 확인되지 않아 2026년 단가를 그대로 적용한 추정치입니다(미확인, 추가 확인 필요).</li>
+  </ul>
+</footer>
+
+<script>
+/* 고용장려금 변화 계산기: 계산 로직 (화면과 분리된 순수 함수) */
+const Calc = (() => {
+  // 기준값은 이 객체 한 곳에서만 관리
+  const CONFIG = {
+    checked: '2026.12.15',
+    years: [2026, 2027, 2029],
+    refYear: 2029,
+    // 의무고용률(천분율 정수, 부동소수 오차 방지)
+    rate: { 2026: 31, 2027: 33, 2029: 35 },
+    minObligation: 50,   // 법 제28조제1항
+    levyThreshold: 100,  // 법 제33조제1항
+    // 고시 제2025-32호 별표 단가(2027·2029는 2026 단가 적용 추정)
+    unit: { mildM: 350000, mildF: 500000, sevM: 700000, sevF: 900000 },
+    unitEstimated: { 2026: false, 2027: true, 2029: true }
+  };
+  const TYPES = ['mildM', 'mildF', 'sevM', 'sevF'];
+
+  // 고용의무 인원: 소수점 이하 버림, 50명 미만 의무 없음(null)
+  function obligation(n, y) {
+    if (n < CONFIG.minObligation) return null;
+    return Math.floor(n * CONFIG.rate[y] / 1000);
+  }
+  // 장려금 기준인원: 소수점 이하 올림, 50명 미만도 적용
+  function baseCount(n, y) {
+    return Math.floor((n * CONFIG.rate[y] + 999) / 1000);
+  }
+  const payCount = (d, base) => Math.max(0, d - base);
+
+  // 고용의무 산입 인원
+  // comp: {sevM,sevF,mildM,mildF,u60} 또는 null / excl: {sev,mild} 또는 null
+  function countedForObligation(d, comp, excl) {
+    let count, compUsed = false, exclUsed = false;
+    if (comp) {
+      const sev = comp.sevM + comp.sevF;
+      const u60 = Math.min(comp.u60 || 0, sev);
+      count = comp.mildM + comp.mildF + 2 * (sev - u60) + u60;
+      compUsed = true;
+    } else count = d;
+    if (excl) { count += 2 * excl.sev + excl.mild; exclUsed = true; }
+    return { count, compUsed, exclUsed };
+  }
+
+  // 구성 인원만 있을 때: 해당 구성 안에서 k명의 최소·최대 단가 합
+  function compSum(comp, k) {
+    const list = [];
+    TYPES.forEach(t => { for (let i = 0; i < comp[t]; i++) list.push(CONFIG.unit[t]); });
+    list.sort((a, b) => a - b);
+    const s = a => a.reduce((x, y) => x + y, 0);
+    return { min: s(list.slice(0, k)), max: s(list.slice(list.length - k)) };
+  }
+
+  // ── 입력 검증 (msg: 표준 문장, easy: 쉬운 문장)
+  function validate(inp) {
+    const e = [];
+    const nn = v => Number.isInteger(v) && v >= 0;
+    if (inp.n == null) e.push({ f: 'n', msg: '상시근로자 수를 입력하십시오.', easy: '일하는 사람 수를 넣어 주세요.' });
+    else if (!nn(inp.n)) e.push({ f: 'n', msg: '상시근로자 수는 0 이상의 정수로 입력하십시오.', easy: '일하는 사람 수는 0이나 그보다 큰 자연수로 넣어 주세요.' });
+    if (inp.d == null) e.push({ f: 'd', msg: '장려금 산정 대상 장애인 근로자 수를 입력하십시오.', easy: '장애인 노동자 수를 넣어 주세요.' });
+    else if (!nn(inp.d)) e.push({ f: 'd', msg: '장애인 근로자 수는 0 이상의 정수로 입력하십시오.', easy: '장애인 노동자 수는 0이나 그보다 큰 자연수로 넣어 주세요.' });
+    if (e.length) return e;
+    const ex = inp.excl ? inp.excl.sev + inp.excl.mild : 0;
+    if (inp.d + ex > inp.n) e.push({ f: 'd', msg: `장애인 근로자 수(산정 제외자 포함 ${inp.d + ex}명)가 상시근로자 수(${inp.n}명)보다 많습니다.`, easy: `장애인 노동자 수(장려금 계산에서 뺀 사람 포함 ${inp.d + ex}명)가 일하는 사람 수(${inp.n}명)보다 많아요.` });
+    if (inp.comp) {
+      const c = inp.comp, s = c.sevM + c.sevF + c.mildM + c.mildF;
+      if (s !== inp.d) e.push({ f: 'sevM', msg: `장애정도·성별 구성 합계(${s}명)가 장애인 근로자 수(${inp.d}명)와 다릅니다.`, easy: `네 칸을 더한 수(${s}명)가 장애인 노동자 수(${inp.d}명)와 달라요.` });
+      if ((c.u60 || 0) > c.sevM + c.sevF) e.push({ f: 'u60', msg: '월 60시간 미만 중증 인원이 중증 인원 합계보다 많습니다.', easy: '60시간 안 되게 일하는 중증장애인 수가 중증장애인 전체 수보다 많아요.' });
+    }
+    return e;
+  }
+
+  // ── 전체 계산
+  function run(inp) {
+    const errors = validate(inp);
+    if (errors.length) return { errors };
+    const { n, d } = inp;
+    const out = { errors: [], years: {} };
+    const cnt = countedForObligation(d, inp.comp, inp.excl);
+    out.counted = cnt;
+    for (const y of CONFIG.years) {
+      const ob = obligation(n, y), base = baseCount(n, y), pay = payCount(d, base);
+      let status = null;
+      if (ob != null) status = cnt.count >= ob ? 'met' : 'short';
+      out.years[y] = { rate: CONFIG.rate[y], obligation: ob, base, pay, status,
+        levy: status === 'short' && n >= CONFIG.levyThreshold };
+    }
+    // 금액 정밀도: 필수 입력만(단가 최소~최대 범위) / 구성 입력(구성 안의 범위)
+    const level = inp.comp ? 'comp' : 'basic';
+    out.level = level;
+    const us = Object.values(CONFIG.unit), uMin = Math.min(...us), uMax = Math.max(...us);
+    const range = k => level === 'basic' ? { min: k * uMin, max: k * uMax } : compSum(inp.comp, k);
+    out.change = {};
+    for (const y of CONFIG.years) {
+      if (y === 2026) continue;
+      const k = out.years[2026].pay - out.years[y].pay; // 줄어드는 지급인원
+      const t = range(k);
+      out.change[y] = { k, min: t.min, max: t.max, annualMin: t.min * 12, annualMax: t.max * 12 };
+    }
+    // 대표 월 장려금 총액
+    out.totals = {};
+    for (const y of CONFIG.years) {
+      const t = range(out.years[y].pay);
+      out.totals[y] = { min: t.min, max: t.max, annualMin: t.min * 12, annualMax: t.max * 12 };
+    }
+    return out;
+  }
+
+  return { CONFIG, obligation, baseCount, payCount, countedForObligation, compSum, validate, run };
+})();
+if (typeof module !== 'undefined') module.exports = Calc;
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const C = Calc;
+const won = x => x.toLocaleString('ko-KR') + '원';
+const man = x => x === 0 ? '0원' : (x / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만 원';
+const rng = (a, b, f) => a === b ? f(a) : f(a) + '~' + f(b);
+const rngW = (a, b, f) => a === b ? f(a) : f(a) + '~<wbr>' + f(b); // 큰 글자용: '~' 뒤에서 줄바꿈
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 표준 문장 / 쉬운 문장 쌍
+const se = (s, e) => `<span class="s">${s}</span><span class="e">${e}</span>`;
+const pair = (s, e) => `<div class="pair"><p class="s">${s}</p><p class="e">${e}</p></div>`;
+const EXT_URL = 'https://www.esingo.or.kr/ersmImt.do?gbMenuId=BUS500#container';
+const extLink = `<a href="${EXT_URL}" target="_blank" rel="noopener noreferrer">고용 부담(장려금) 모의계산식</a>`;
+const Y = C.CONFIG.years;
+const pct = y => (C.CONFIG.rate[y] / 10).toFixed(1) + '%';
+const ez = () => document.body.classList.contains('ez');
+const say = m => { $('live').textContent = m ? (ez() ? m.e : m.s) : ''; };
+let lastMsg = null;
+
+// 글자 크기(기본 '작게' 18px)
+document.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', () => {
+  document.documentElement.style.setProperty('--fs', b.dataset.fs);
+  document.querySelectorAll('[data-fs]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+// 쉬운 설명 전체 전환
+document.querySelectorAll('[data-ez]').forEach(b => b.addEventListener('click', () => {
+  const on = !ez();
+  document.body.classList.toggle('ez', on);
+  document.querySelectorAll('[data-ez]').forEach(x => x.setAttribute('aria-pressed', String(on)));
+  $('live').textContent = on ? '쉬운 설명으로 바꿨습니다.' : '표준 문장으로 바꿨습니다.';
+}));
+
+// 입력 읽기
+const num = id => { const v = $(id).value.trim(); return v === '' ? null : Number(v); };
+function read() {
+  const inp = { n: num('n'), d: num('d') };
+  const cf = ['sevM', 'sevF', 'mildM', 'mildF'];
+  if (cf.some(k => num(k) != null)) {
+    inp.comp = {}; cf.forEach(k => inp.comp[k] = num(k) || 0); inp.comp.u60 = num('u60') || 0;
+  }
+  if (num('exSev') != null || num('exMild') != null) inp.excl = { sev: num('exSev') || 0, mild: num('exMild') || 0 };
+  return inp;
+}
+function badInts() {
+  return ['sevM', 'sevF', 'mildM', 'mildF', 'u60', 'exSev', 'exMild'].filter(k => { const v = num(k); return v != null && !(Number.isInteger(v) && v >= 0); });
+}
+function showErr(errs) {
+  ['n', 'd'].forEach(f => { $(f).removeAttribute('aria-invalid'); $(f + '-e').hidden = true; });
+  $('c-e').hidden = true;
+  for (const e of errs) {
+    const f = e.f === 'n' || e.f === 'd' ? e.f : 'c';
+    if (f !== 'c') $(f).setAttribute('aria-invalid', 'true');
+    const el = $(f + '-e'); el.innerHTML = se(esc(e.msg), esc(e.easy)); el.hidden = false;
+  }
+}
+
+function render() {
+  const inp = read();
+  if (inp.n == null && inp.d == null) { showErr([]); return null; }
+  const r = C.run(inp);
+  const errs = (r.errors || []).slice();
+  if (badInts().length) errs.push({ f: 'c', msg: '선택 입력 칸에는 0 이상의 정수만 넣을 수 있습니다.', easy: '더 넣는 칸에는 0이나 그보다 큰 자연수만 넣을 수 있어요.' });
+  showErr(errs);
+  if (errs.length) {
+    const ms = errs.map(e => esc(e.msg)).join('<br>'), me = errs.map(e => esc(e.easy)).join('<br>');
+    $('res').innerHTML = `<div class="box warn" role="alert">${pair(ms, me)}<p class="s">입력한 숫자를 다시 확인해 주십시오.</p><p class="e">넣은 숫자를 다시 확인해 주세요.</p></div>`;
+    return { s: '입력 오류: ' + errs.map(e => e.msg).join(' '), e: '입력 오류: ' + errs.map(e => e.easy).join(' ') };
+  }
+  const y0 = r.years[2026], y1 = r.years[2027], ch = r.change[2027];
+  let html = '';
+
+  // 1. 요약
+  const amt = rng(ch.min, ch.max, won), amtE = rng(ch.min, ch.max, man);
+  let s, e;
+  if (y0.pay === 0) {
+    s = `2026년에도 장애인 근로자 수(${inp.d}명)가 장려금 기준인원(${y0.base}명) 이하여서 장려금 지급인원이 없으므로, 2027년 장려금 변화는 없습니다.`;
+    e = '지금도 장려금을 받는 사람이 없어서 2027년에 달라지는 것은 없어요.';
+  } else if (ch.k === 0) {
+    s = y0.base === y1.base
+      ? `2027년 장려금 기준인원(${y1.base}명)과 지급인원(${y1.pay}명)은 2026년과 같아 월 장려금액에 변동이 없습니다.`
+      : `2027년 장려금 기준인원은 ${y0.base}명에서 ${y1.base}명이 되지만, 장려금 지급인원(${y0.pay}명)과 월 장려금액은 변동이 없습니다.`;
+    e = '2027년에도 장려금 받는 사람 수는 그대로예요.';
+  } else {
+    s = `2027년 장려금 지급인원은 ${y0.pay}명에서 ${y1.pay}명으로 ${ch.k}명 줄어, 월 장려금이 ${amt} 감소할 것으로 추정됩니다(연 환산 ${rng(ch.annualMin, ch.annualMax, won)}).`;
+    e = `2027년에는 장려금 받는 사람이 ${ch.k}명 줄어요. 한 달에 ${amtE} 덜 받을 수 있어요.`;
+  }
+  const live = { s, e };
+  html += `<div class="hero">
+    <p class="big" aria-hidden="true">${y0.pay}명 → ${y1.pay}명 <small>${se('장려금 지급인원(2026→2027)', '장려금 받는 사람(2026→2027)')}</small></p>
+    ${ch.k > 0 ? `<p class="big amt" aria-hidden="true">월 −${rngW(ch.min, ch.max, won)}</p>` : ''}
+    ${pair(s, e)}
+  </div>`;
+
+  // 2. 대표 월 장려금 총액 + 연도별 비교
+  const yl = y => `${y}년${y === C.CONFIG.refYear ? '(참고)' : ''}`;
+  const yTable = rows => `<table class="stack"><thead><tr><th scope="col">${se('항목', '무엇을 보나요')}</th>${Y.map(y => `<th scope="col">${yl(y)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([h, f]) => `<tr><th scope="row">${h}</th>${Y.map(y => `<td data-l="${yl(y)}"><span class="v">${f(y)}</span></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const tot = {
+    basic: ['대표 월 1개월 기준 총액이며, 필수 입력만으로는 사람별 지급단가(35만~90만 원)를 알 수 없어 범위로 표시합니다.', '한 달 기준이에요. 한 사람당 장려금이 35만~90만 원으로 달라서 범위로 보여 줘요.'],
+    comp: ['대표 월 1개월 기준 총액이며, 입력한 장애정도·성별 구성에 따른 지급단가 범위로 표시합니다.', '한 달 기준이에요. 넣은 구성에 맞춰 범위를 좁혔어요.']
+  }[r.level];
+  html += `<h3>${se('대표 월 장려금 총액(추정)', '한 달에 받는 장려금을 모두 합치면')}</h3>` +
+    `<table class="stack"><thead><tr><th scope="col">${se('연도', '연도')}</th><th scope="col">${se('월 장려금 총액', '한 달 장려금 합계')}</th><th scope="col">${se('연 환산(×12)', '1년이면(12달 똑같다고 보면)')}</th></tr></thead>
+    <tbody>${Y.map(y => `<tr><th scope="row">${yl(y)}</th><td data-l="월 장려금 총액" data-le="한 달 장려금 합계"><span class="v">${rngW(r.totals[y].min, r.totals[y].max, won)}</span></td><td data-l="연 환산(×12)" data-le="1년이면"><span class="v">${rngW(r.totals[y].annualMin, r.totals[y].annualMax, won)}</span></td></tr>`).join('')}</tbody></table>` +
+    `<div class="note">${pair(tot[0], tot[1])}</div>`;
+
+  const obTxt = y => r.years[y].obligation == null ? '의무 없음' : r.years[y].obligation + '명';
+  const stTxt = y => { const o = r.years[y]; if (o.status == null) return se('해당 없음', '해당 없어요');
+    return o.status === 'met' ? `<span class="st-met">${se('이행', '지켰어요')}</span>` : `<span class="st-short">${se(`미달(${o.obligation - r.counted.count}명 부족)`, `모자라요(${o.obligation - r.counted.count}명)`)}</span>`; };
+  const chTxt = y => y === 2026 ? se('기준', '기준') : (r.change[y].k === 0 ? se('변동 없음', '그대로') : `−${rngW(r.change[y].min, r.change[y].max, won)}`);
+  html += `<h3>${se('연도별 비교', '해마다 비교')}</h3>` + yTable([
+    [se('의무고용률', '고용해야 하는 비율'), y => pct(y)],
+    [se('고용의무 인원', '꼭 고용해야 하는 사람 수'), obTxt],
+    [se(`고용의무 이행(산입 ${r.counted.count}명)`, `의무를 지켰나요(세어진 사람 ${r.counted.count}명)`), stTxt],
+    [se('장려금 기준인원', '장려금 계산 기준 사람 수'), y => r.years[y].base + '명'],
+    [se('장려금 지급인원', '장려금 받는 사람 수'), y => r.years[y].pay + '명'],
+    [se('월 장려금 변화(2026 대비)', '한 달 장려금 변화(2026년과 비교)'), chTxt]
+  ]);
+
+  // 3. 금액 상세
+  const lv = {
+    basic: ['정밀도: 필수 입력만(넓은 범위)', '필수 두 칸만 넣어서 금액을 넓은 범위로 보여 줘요.'],
+    comp: ['정밀도: 장애정도·성별 구성 입력(범위 축소)', '중증·경증, 남자·여자 수를 넣어서 범위가 좁아졌어요.']
+  }[r.level];
+  html += `<h3>${se('장려금 금액', '장려금은 얼마나 바뀌나요')}</h3><div class="box">`;
+  html += `<div class="pair"><p class="s"><b>${lv[0]}</b></p><p class="e"><b>${lv[1]}</b></p></div>`;
+  if (ch.k > 0) {
+    html += pair(`월 감소액은 ${amt}, 연 환산(12개월 같은 상태 가정)은 ${rng(ch.annualMin, ch.annualMax, won)}입니다.`,
+      `한 달에 ${amtE}, 1년이면 ${rng(ch.annualMin, ch.annualMax, man)} 줄어들 수 있어요.`);
+  } else html += pair('2027년 월 장려금 감소는 없습니다.', '2027년에 장려금이 줄지 않아요.');
+  if (r.change[2029].k > 0) html += `<div class="note">${pair(
+    `참고: 2029년(3.5%)에는 2026년보다 지급인원 ${r.change[2029].k}명 감소, 월 ${rng(r.change[2029].min, r.change[2029].max, won)} 감소 추정.`,
+    `참고로 2029년(3.5%)에는 2026년보다 장려금 받는 사람이 ${r.change[2029].k}명 줄고, 한 달에 ${rng(r.change[2029].min, r.change[2029].max, man)} 줄어들 것 같아요.`)}</div>`;
+  html += pair('단시간 근로자나 저임금 근로자는 지급단가가 월임금의 60%로 제한되어 실제 감소액이 이보다 낮을 수 있습니다. ' + (r.level === 'basic' ? '선택 1단계(장애정도·성별 구성)를 넣으면 범위가 좁아집니다. ' : '') + `사업장의 장애인 명부와 임금대장으로 정확한 금액을 보려면 ${extLink}을 이용하십시오.`,
+    '일하는 시간이 짧거나 월급이 적은 사람은 장려금이 더 적어서, 줄어드는 돈도 이보다 적을 수 있어요. ' + (r.level === 'basic' ? '더 넣기 1(중증·경증, 남자·여자 수)을 넣으면 범위가 좁아져요. ' : '') + `우리 회사 장애인 명단과 월급으로 정확한 금액을 보려면 ${extLink}에서 계산해 보세요.`);
+  html += `<div class="note">${pair('2027년 지급단가 개정 고시가 확인되지 않아 2026년 단가로 추정했습니다.', '2027년 한 사람당 금액이 바뀌었는지 아직 확인이 안 돼서, 2026년 금액으로 계산했어요.')}</div></div>`;
+
+  // 4. 고용의무
+  html += `<h3>${se('고용의무 이행', '장애인 고용 의무')}</h3>`;
+  if (y1.obligation == null) {
+    html += `<div class="box">${pair('상시근로자가 50명 미만이어서 고용의무가 없습니다. 다만 장려금 기준인원은 같은 비율로 적용됩니다.', '일하는 사람이 50명보다 적어서 장애인을 꼭 고용해야 하는 의무는 없어요. 그래도 장려금 계산 기준은 똑같이 적용돼요.')}</div>`;
+  } else {
+    const lack = y1.obligation - r.counted.count;
+    html += `<div class="${y1.levy ? 'box warn' : 'box'}">`;
+    html += y1.status === 'met'
+      ? pair(`2027년 고용의무 인원은 ${y1.obligation}명이며, 산입 인원 ${r.counted.count}명으로 의무를 이행하는 것으로 판단됩니다.`, `2027년에는 장애인을 ${y1.obligation}명 고용해야 해요. 지금 ${r.counted.count}명으로 세어지니 충분해요.`)
+      : pair(`2027년 고용의무 인원은 ${y1.obligation}명이며, 산입 인원 ${r.counted.count}명으로 ${lack}명 미달입니다.`, `2027년에는 장애인을 ${y1.obligation}명 고용해야 하는데, 지금은 ${lack}명이 모자라요.`);
+    if (y1.levy) html += pair('상시근로자 100명 이상 사업주가 고용의무를 미달하면 장애인 고용부담금이 발생하며, 장려금에서 부담금만큼 차감됩니다. 부담금 금액은 이 계산기에서 계산하지 않습니다.', '100명 넘게 고용한 곳이 장애인을 덜 고용하면 부담금을 내야 하고, 그만큼 장려금에서 빠져요. 부담금이 얼마인지는 이 계산기에서 계산하지 않아요.');
+    else if (y1.status === 'short') html += `<div class="note">${pair('상시근로자 100명 미만이므로 부담금은 발생하지 않습니다.', '일하는 사람이 100명보다 적어서 부담금은 없어요.')}</div>`;
+    if (y0.obligation != null && y0.status !== y1.status) html += `<div class="note">${pair(`2026년(의무 ${y0.obligation}명)에는 ${y0.status === 'met' ? '이행' : '미달'}이었습니다.`, `2026년(꼭 고용해야 하는 사람 ${y0.obligation}명)에는 ${y0.status === 'met' ? '의무를 지켰어요' : '사람이 모자랐어요'}.`)}</div>`;
+    html += `</div>`;
+  }
+  const nt = [];
+  if (!r.counted.compUsed) nt.push(['중증장애인은 2명으로 세므로 실제 이행 인원은 더 많을 수 있습니다. 선택 1단계 구성을 입력하면 반영됩니다.', '중증장애인은 2명으로 세니까 실제로는 더 많이 고용한 것일 수 있어요. 더 넣기 1을 채우면 계산에 들어가요.']);
+  if (!r.counted.exclUsed) nt.push(['장려금 산정 제외자가 있으면 실제 고용 인원은 더 많을 수 있습니다. 선택 1-2에 입력하면 반영됩니다.', '장려금 계산에서 뺀 장애인이 있으면 실제로 고용한 사람은 더 많을 수 있어요. 더 넣기 1-2를 채우면 계산에 들어가요.']);
+  if (r.counted.exclUsed && inp.excl.sev > 0) nt.push(['산정 제외자 중 중증장애인은 2명으로 셌습니다. 그중 월 60시간 미만인 사람은 1명으로 세야 하므로 실제 산입 인원은 더 적을 수 있습니다.', '뺀 중증장애인은 2명으로 셌어요. 그중에 한 달 60시간 안 되게 일하는 사람은 1명으로만 세야 해서, 실제로는 세어지는 사람이 더 적을 수 있어요.']);
+  if (!inp.comp && num('u60') != null) nt.push(['월 60시간 미만 중증 인원은 장애정도·성별 구성을 함께 입력해야 반영됩니다.', '60시간 안 되게 일하는 중증 인원은 더 넣기 1의 네 칸을 같이 채워야 계산에 들어가요.']);
+  nt.push(['고용의무 이행은 원래 연평균 인원으로 판단하므로, 이 결과는 대표 월 기준 근사치입니다.', '실제로는 1년 평균으로 따져서, 이 결과와 조금 다를 수 있어요.']);
+  html += nt.map(([a, b]) => `<div class="note">${pair(a, b)}</div>`).join('');
+
+  $('res').innerHTML = html;
+  return live;
+}
+
+// 모바일: 입력칸 밖을 누르면 키보드를 내림(입력칸·라벨을 누를 때는 그대로)
+document.addEventListener('pointerdown', e => {
+  const a = document.activeElement;
+  if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  if (e.target.closest('input,select,textarea,label')) return;
+  a.blur();
+}, true);
+document.querySelectorAll('#f input[type=number]').forEach(i => { i.enterKeyHint = 'done'; });
+
+let timer;
+function schedule() { clearTimeout(timer); timer = setTimeout(() => { const m = render(); if (m != null) { lastMsg = m; say(m); } }, 700); }
+$('f').addEventListener('input', schedule);
+$('f').addEventListener('submit', e => {
+  e.preventDefault(); clearTimeout(timer);
+  const m = render();
+  if (m == null) { showErr([{ f: 'n', msg: '상시근로자 수를 입력하십시오.', easy: '일하는 사람 수를 넣어 주세요.' }, { f: 'd', msg: '장려금 산정 대상 장애인 근로자 수를 입력하십시오.', easy: '장애인 노동자 수를 넣어 주세요.' }]); $('n').focus(); return; }
+  lastMsg = m; say(m); $('h-out').focus();
+});
+$('ex').addEventListener('click', () => {
+  const v = { n: 61, d: 3, sevM: 0, sevF: 1, mildM: 1, mildF: 1, u60: 0, exSev: '', exMild: '' };
+  Object.entries(v).forEach(([k, x]) => $(k).value = x);
+  $('s1').open = true;
+  const m = render(); say({ s: '예시 값을 넣었습니다. ' + (m ? m.s : ''), e: '예시 숫자를 넣었어요. ' + (m ? m.e : '') });
+});
+$('clr').addEventListener('click', () => {
+  $('f').reset(); showErr([]);
+  $('res').innerHTML = `<div class="empty">${pair('필수 입력 두 칸(상시근로자 수, 장애인 근로자 수)을 채우면 결과가 여기에 표시됩니다.', '위의 두 칸에 숫자를 넣으면 여기에 결과가 나와요.')}</div>`;
+  say({ s: '입력을 모두 지웠습니다.', e: '넣은 숫자를 모두 지웠어요.' }); $('n').focus();
+});
+}
+</script>
+</body>
+</html>
