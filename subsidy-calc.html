@@ -179,7 +179,8 @@ a{color:var(--teal);text-underline-offset:.2em}
 <style>
 #out h2{scroll-margin-top:20px}
 .hero{background:var(--tint);border-radius:12px;padding:1em 1.2em;margin:0 0 1.2em}
-.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .5em;font-size:clamp(1.25rem,6.2vw,2.4rem);font-weight:800;line-height:1.15;color:var(--teal);margin:0 0 .3em;overflow-wrap:anywhere}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .5em;font-size:clamp(1.25rem,6.2vw,2.4rem);font-weight:800;line-height:1.15;color:var(--teal);margin:0 0 .3em}
+.nb{white-space:nowrap}
 .big.amt{display:block;font-size:clamp(1.1rem,5.2vw,2.1rem)}
 .big small{font-size:.45em;color:var(--ink);font-weight:700}
 table{border-collapse:collapse;width:100%;margin:0 0 1.2em}
@@ -191,7 +192,9 @@ thead th{border-bottom:3px solid var(--ink)}
 .st-short{color:var(--warn);font-weight:800}.st-met{color:var(--okc);font-weight:800}
 .note{color:var(--sub)}
 .empty{border:2px dashed var(--rule);border-radius:12px;padding:1.2em}
-@media(max-width:760px){.stack thead{display:none}.stack tr{display:grid;padding-block:.5em;border-bottom:1px solid var(--rule)}.stack th,.stack td{border:0;padding:.15em 0;text-align:left}.stack th{font-size:1.05rem}.stack td{display:grid;grid-template-columns:min(7em,38%) minmax(0,1fr);column-gap:.4em;align-items:start}.stack td::before{content:attr(data-l);color:var(--sub)}body.ez .stack td[data-le]::before{content:attr(data-le)}}
+#res{container-type:inline-size}
+@media(max-width:760px){.stack thead{display:none}.stack tr{display:grid;padding-block:.5em;border-bottom:1px solid var(--rule)}.stack th,.stack td{border:0;padding:.15em 0;text-align:left}.stack th{font-size:1.05rem}.stack td{display:grid;grid-template-columns:minmax(0,1fr);row-gap:0}.stack td::before{content:attr(data-l);color:var(--sub);font-size:.9em}body.ez .stack td[data-le]::before{content:attr(data-le)}}
+@container (max-width:21em){.stack thead{display:none}.stack tr{display:grid;padding-block:.5em;border-bottom:1px solid var(--rule)}.stack th,.stack td{border:0;padding:.15em 0;text-align:left}.stack th{font-size:1.05rem}.stack td{display:grid;grid-template-columns:minmax(0,1fr);row-gap:0}.stack td::before{content:attr(data-l);color:var(--sub);font-size:.9em}body.ez .stack td[data-le]::before{content:attr(data-le)}}
 </style>
 <section id="out" aria-labelledby="h-out">
   <h2 id="h-out" tabindex="-1">계산 결과</h2>
@@ -363,6 +366,10 @@ const won = x => x.toLocaleString('ko-KR') + '원';
 const man = x => x === 0 ? '0원' : (x / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만 원';
 const rng = (a, b, f) => a === b ? f(a) : f(a) + '~' + f(b);
 const rngW = (a, b, f) => a === b ? f(a) : f(a) + '~<wbr>' + f(b); // 큰 글자용: '~' 뒤에서 줄바꿈
+// 금액은 숫자 중간에서 끊기지 않게 한 덩어리로 묶고, 범위는 '~' 뒤에서만 줄을 바꾼다
+const AMT = /[−-]?\d[\d,.]*(?:만 원|원|만(?=~))/g;
+const nbAmt = h => h.replace(AMT, m => `<span class="nb">${m}</span>`)
+  .replace(/<\/span>~(?:<wbr>)?<span class="nb">/g, '~</span><wbr><span class="nb">');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // 표준 문장 / 쉬운 문장 쌍
 const se = (s, e) => `<span class="s">${s}</span><span class="e">${e}</span>`;
@@ -516,7 +523,7 @@ function render() {
   nt.push(['고용의무 이행은 원래 연평균 인원으로 판단하므로, 이 결과는 대표 월 기준 근사치입니다.', '실제로는 1년 평균으로 따져서, 이 결과와 조금 다를 수 있어요.']);
   html += nt.map(([a, b]) => `<div class="note">${pair(a, b)}</div>`).join('');
 
-  $('res').innerHTML = html;
+  $('res').innerHTML = nbAmt(html);
   return live;
 }
 
@@ -549,6 +556,8 @@ $('clr').addEventListener('click', () => {
   $('res').innerHTML = `<div class="empty">${pair('필수 입력 두 칸(상시근로자 수, 장애인 근로자 수)을 채우면 결과가 여기에 표시됩니다.', '위의 두 칸에 숫자를 넣으면 여기에 결과가 나와요.')}</div>`;
   say({ s: '입력을 모두 지웠습니다.', e: '넣은 숫자를 모두 지웠어요.' }); $('n').focus();
 });
+  // 하단 계산 기준 목록의 금액도 한 덩어리로
+  document.querySelectorAll('footer li').forEach(li => { li.innerHTML = nbAmt(li.innerHTML); });
 }
 </script>
 </body>
