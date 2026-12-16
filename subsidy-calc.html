@@ -126,6 +126,11 @@ a{color:var(--teal);text-underline-offset:.2em}
         <p class="e">위에 센 장애인 노동자 중 몇 명이 몇 시간 일하는지 넣어 주세요. 월급 합계와 장려금을 계산할 때 이 숫자를 써요.</p>
       </div>
       <div class="field wage-row">
+        <label for="wage14">주 14시간 인원(명)<span class="hint" id="wage14-unit"></span></label>
+        <input id="wage14" type="number" inputmode="numeric" min="0" step="1" aria-describedby="wages-e">
+        <p id="wage14-sum" class="wage-subtotal" hidden></p>
+      </div>
+      <div class="field wage-row">
         <label for="wage15">주 15시간 인원(명)<span class="hint" id="wage15-unit"></span></label>
         <input id="wage15" type="number" inputmode="numeric" min="0" step="1" aria-describedby="wages-e">
         <p id="wage15-sum" class="wage-subtotal" hidden></p>
@@ -148,7 +153,7 @@ a{color:var(--teal);text-underline-offset:.2em}
         <p id="otherCount-sum" class="wage-subtotal" hidden></p>
       </div>
       <p id="wages-e" class="err" hidden></p>
-      <p id="wages-total" class="wage-total" hidden><strong>입력한 인원의 월급 합계</strong> <output id="wages-total-value" for="wage15 wage16 wage20 otherCount otherWage"></output></p>
+      <p id="wages-total" class="wage-total" hidden><strong>입력한 인원의 월급 합계</strong> <output id="wages-total-value" for="wage14 wage15 wage16 wage20 otherCount otherWage"></output></p>
     </fieldset>
 
     <details id="s1">
@@ -297,7 +302,7 @@ const Calc = (() => {
     levyThreshold: 100,  // 법 제33조제1항
     // 고시 제2025-32호 별표 단가(2027·2029는 2026 단가 적용 추정)
     unit: { mildM: 350000, mildF: 500000, sevM: 700000, sevF: 900000 },
-    weeklyWage: { 15: 838620, 16: 892690, 20: 1115860 },
+    weeklyWage: { 14: 599200, 15: 838620, 16: 892690, 20: 1115860 },
     unitEstimated: { 2026: false, 2027: true, 2029: true }
   };
 
