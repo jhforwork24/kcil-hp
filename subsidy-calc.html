@@ -79,13 +79,18 @@ summary{cursor:pointer;font-weight:800;font-size:1.1rem;padding:.7em 1em;min-hei
 details>.body{padding:0 1em 1em}
 details fieldset{border:0;padding:0;margin:0}
 .grid2{display:grid;gap:0 1em;grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}
+.wage-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(3.75em,38%);gap:.25em .75em;align-items:center;margin:.75em 0}
+.wage-row label{margin:0}
+.wage-row label .hint{display:block;font-size:.9em;font-weight:400}
+.wage-subtotal{grid-column:1 / -1;text-align:right;color:var(--sub);margin:0}
+.wage-total{border-top:1px solid var(--rule);margin:.75em 0 0;padding-top:.5em}
 .btn{min-height:48px;border-radius:8px;border:2px solid var(--teal);background:var(--bg);color:var(--teal);font-weight:800;padding:.2em 1em;cursor:pointer}
 .btn.main{background:var(--teal);color:var(--bg)}
 .btns{display:flex;flex-wrap:wrap;gap:.6em;margin:.5em 0 0}
 a{color:var(--teal);text-underline-offset:.2em}
 .ext-box{border:2px solid var(--teal);border-radius:10px;padding:1em;margin:0 0 1em}
-.ext-box h3{margin:0 0 .4em}.ext-box p{margin:.3em 0}
-.linkbtn{display:inline-block;max-width:100%;min-height:48px;line-height:1.3;padding:.65em 1em;border-radius:8px;background:var(--teal);color:var(--bg);font-weight:800;text-decoration:none}
+.ext-box h3{margin:0 0 .4em;color:var(--warn)}.ext-box p{margin:.3em 0}
+.linkbtn{display:inline-block;max-width:100%;min-height:48px;line-height:1.3;padding:.65em 1em;border-radius:8px;background:var(--warn);color:var(--bg);font-weight:800;text-decoration:none}
 .linkbtn:hover{text-decoration:underline}
 </style>
 <main>
@@ -114,8 +119,40 @@ a{color:var(--teal);text-underline-offset:.2em}
       </div>
     </fieldset>
 
+    <fieldset id="wages" aria-describedby="wages-h wages-e">
+      <legend>추가 입력</legend>
+      <div id="wages-h" class="pair hint">
+        <p class="s">위의 장애인 근로자 수에 포함된 사람을 근로시간별로 입력하면 월급 합계와 장려금 지급단가에 반영됩니다.</p>
+        <p class="e">위에 센 장애인 노동자 중 몇 명이 몇 시간 일하는지 넣어 주세요. 월급 합계와 장려금을 계산할 때 이 숫자를 써요.</p>
+      </div>
+      <div class="field wage-row">
+        <label for="wage15">주 15시간 인원(명)<span class="hint" id="wage15-unit"></span></label>
+        <input id="wage15" type="number" inputmode="numeric" min="0" step="1" aria-describedby="wages-e">
+        <p id="wage15-sum" class="wage-subtotal" hidden></p>
+      </div>
+      <div class="field wage-row">
+        <label for="wage16">주 16시간 인원(명)<span class="hint" id="wage16-unit"></span></label>
+        <input id="wage16" type="number" inputmode="numeric" min="0" step="1" aria-describedby="wages-e">
+        <p id="wage16-sum" class="wage-subtotal" hidden></p>
+      </div>
+      <div class="field wage-row">
+        <label for="wage20">주 20시간 인원(명)<span class="hint" id="wage20-unit"></span></label>
+        <input id="wage20" type="number" inputmode="numeric" min="0" step="1" aria-describedby="wages-e">
+        <p id="wage20-sum" class="wage-subtotal" hidden></p>
+      </div>
+      <div class="field wage-row">
+        <label for="otherCount">기타 인원(명)<span class="hint">직접 급여 입력</span></label>
+        <input id="otherCount" type="number" inputmode="numeric" min="0" step="1" aria-describedby="wages-e">
+        <label for="otherWage">기타 1인 월급(원)</label>
+        <input id="otherWage" type="number" inputmode="numeric" min="0" step="1" aria-describedby="wages-e">
+        <p id="otherCount-sum" class="wage-subtotal" hidden></p>
+      </div>
+      <p id="wages-e" class="err" hidden></p>
+      <p id="wages-total" class="wage-total" hidden><strong>입력한 인원의 월급 합계</strong> <output id="wages-total-value" for="wage15 wage16 wage20 otherCount otherWage"></output></p>
+    </fieldset>
+
     <details id="s1">
-      <summary><span class="s">선택 1단계: 장애정도·성별 구성</span><span class="e">더 넣기 1: 중증·경증, 남자·여자 몇 명인지</span></summary>
+      <summary><span class="s">1단계 · 장애정도·성별 구성</span><span class="e">1단계 · 중증·경증, 남자·여자 몇 명인지</span></summary>
       <div class="body">
         <div class="pair hint">
           <p class="s">입력하면 금액 범위가 좁아지고, 고용의무 판단에 중증 2배수가 반영됩니다. 네 칸의 합계는 위의 장애인 근로자 수와 같아야 합니다.</p>
@@ -143,7 +180,7 @@ a{color:var(--teal);text-underline-offset:.2em}
     </details>
 
     <details id="s12">
-      <summary><span class="s">선택 1-2: 장려금 산정 제외자</span><span class="e">더 넣기 1-2: 장려금 계산에서 뺀 사람</span></summary>
+      <summary><span class="s">2단계 · 장려금 산정 제외자</span><span class="e">2단계 · 장려금 계산에서 뺀 사람</span></summary>
       <div class="body">
         <div class="pair hint">
           <p class="s">장려금 산정 제외자는 장려금 계산에서는 빠지지만, 상시근로자 수와 고용의무 이행 판단에는 포함됩니다. 여기 넣은 인원은 고용의무 판단에만 씁니다.</p>
@@ -162,8 +199,8 @@ a{color:var(--teal);text-underline-offset:.2em}
     <section class="ext-box" aria-labelledby="h-ext">
       <h3 id="h-ext"><span class="s">정확한 금액은 모의계산식에서</span><span class="e">정확한 금액은 이 사이트에서 계산해요</span></h3>
       <div class="pair">
-        <p class="s">이 계산기는 장애인 근로자의 입사일과 월임금을 받지 않으므로 금액을 범위로 보여 줍니다. 사업장의 장애인 명부와 임금대장, 상시근로자 정보를 직접 넣어 정확한 금액을 보려면 e-신고서비스의 고용 부담(장려금) 모의계산식을 이용하십시오. 이 모의계산식은 2026년도(2027년 신고) 기준의 참고용 프로그램으로, 실제 신고 프로그램이 아니며 저장·인쇄 기능이 없습니다.</p>
-        <p class="e">이 계산기는 장애인 노동자 한 사람씩의 일 시작한 날과 월급을 받지 않아서, 금액을 범위로 보여 줘요. 우리 회사의 장애인 명단과 월급 대장을 넣어서 정확한 금액을 보려면 e-신고서비스의 모의계산식에서 계산해 보세요. 이 사이트는 2026년도(2027년 신고) 기준이에요. 참고용이라서 실제로 신고하는 곳은 아니고, 저장이나 인쇄는 안 돼요.</p>
+        <p class="s">이 계산기는 인원과 월급을 항목별로 받아 장려금을 추정합니다. 사업장의 장애인 명부와 임금대장, 상시근로자 정보를 직접 넣어 정확한 금액을 보려면 e-신고서비스의 고용 부담(장려금) 모의계산식을 이용하십시오. 이 모의계산식은 2026년도(2027년 신고) 기준의 참고용 프로그램으로, 실제 신고 프로그램이 아니며 저장·인쇄 기능이 없습니다.</p>
+        <p class="e">이 계산기는 일하는 사람 수와 월급을 넣으면 장려금을 미리 계산해 줘요. 우리 회사의 장애인 명단과 월급 대장을 넣어서 정확한 금액을 보려면 e-신고서비스의 모의계산식에서 계산해 보세요. 이 사이트는 2026년도(2027년 신고) 기준이에요. 참고용이라서 실제로 신고하는 곳은 아니고, 저장이나 인쇄는 안 돼요.</p>
       </div>
       <p><a class="linkbtn" href="https://www.esingo.or.kr/ersmImt.do?gbMenuId=BUS500#container" target="_blank" rel="noopener noreferrer">고용 부담(장려금) 모의계산식 바로가기</a></p>
     </section>
@@ -226,7 +263,7 @@ footer ul{padding-inline-start:1.2em}
     <li>고용의무 인원: 상시근로자 수 × 의무고용률, 소수점 이하 버림. 상시근로자 50명 미만은 의무 없음.</li>
     <li>고용의무 이행 판단: 장려금 산정 대상 장애인 + 산정 제외자, 중증장애인 2명으로 계산(월 60시간 미만 중증은 1명). 상시 100명 이상 사업주가 미달하면 부담금이 발생하고 장려금에서 차감됩니다(부담금 금액은 계산하지 않음).</li>
     <li>장려금 기준인원: 상시근로자 수 × 의무고용률, 소수점 이하 올림(50명 미만도 적용). 지급인원 = 장려금 산정 대상 장애인 실인원 − 기준인원(중증 2배수 미적용).</li>
-    <li>지급단가: 경증 남성 35만 원, 경증 여성 50만 원, 중증 남성 70만 원, 중증 여성 90만 원. 월임금의 60%를 넘으면 월임금의 60%(1천 원 미만 버림). 이 계산기는 월임금을 받지 않아 60% 상한을 반영하지 않으므로 실제 금액이 더 낮을 수 있습니다.</li>
+    <li>지급단가: 경증 남성 35만 원, 경증 여성 50만 원, 중증 남성 70만 원, 중증 여성 90만 원. 월임금을 입력한 인원은 지급단가를 월임금의 60%(1천 원 미만 버림) 이내로 계산합니다. 나머지 인원은 기본 지급단가를 적용합니다.</li>
   </ul>
   <ul class="e">
     <li>기간: 한 달만 보고 계산했어요. 1년 금액은 12달이 똑같다고 보고 12를 곱한 값이에요. 실제 의무는 1년 평균으로 보니까 조금 다를 수 있어요.</li>
@@ -234,7 +271,7 @@ footer ul{padding-inline-start:1.2em}
     <li>꼭 고용해야 하는 사람 수: 일하는 사람 수에 정해진 비율을 곱하고, 소수점 아래는 버려요. 일하는 사람이 50명보다 적으면 꼭 고용해야 하는 의무는 없어요.</li>
     <li>의무를 지켰는지: 장려금 계산에 들어간 장애인과 계산에서 뺀 장애인을 더해요. 중증은 2명으로 세요(한 달 60시간 안 되면 1명). 100명 넘는 곳이 모자라면 부담금을 내고, 그만큼 장려금에서 빠져요. 부담금이 얼마인지는 계산하지 않았어요.</li>
     <li>장려금 계산 기준 사람 수: 일하는 사람 수에 같은 비율을 곱하고 소수점 아래는 올려요. 50명보다 적은 곳도 똑같아요. 장려금 받는 사람 수는 장애인 수에서 이 기준 사람 수를 뺀 만큼이에요. 이때는 중증도 1명으로 세요.</li>
-    <li>한 사람당 장려금: 경증 남자 35만 원, 경증 여자 50만 원, 중증 남자 70만 원, 중증 여자 90만 원이에요. 월급의 60%보다 많으면 월급의 60%만 줘요. 이 계산기는 월급을 받지 않아서 이 제한을 계산하지 않았어요. 실제 금액이 더 적을 수 있어요.</li>
+    <li>한 사람당 장려금: 경증 남자 35만 원, 경증 여자 50만 원, 중증 남자 70만 원, 중증 여자 90만 원이에요. 월급을 넣은 사람은 월급의 60%까지만 계산하고, 1천 원보다 작은 자리는 버려요. 나머지 사람은 위에 적은 기본 금액으로 계산해요.</li>
   </ul>
   <h2>기준값 출처(확인일 2026.12.15, 국가법령정보센터)</h2>
   <ul>
@@ -260,9 +297,9 @@ const Calc = (() => {
     levyThreshold: 100,  // 법 제33조제1항
     // 고시 제2025-32호 별표 단가(2027·2029는 2026 단가 적용 추정)
     unit: { mildM: 350000, mildF: 500000, sevM: 700000, sevF: 900000 },
+    weeklyWage: { 15: 838620, 16: 892690, 20: 1115860 },
     unitEstimated: { 2026: false, 2027: true, 2029: true }
   };
-  const TYPES = ['mildM', 'mildF', 'sevM', 'sevF'];
 
   // 고용의무 인원: 소수점 이하 버림, 50명 미만 의무 없음(null)
   function obligation(n, y) {
@@ -289,13 +326,77 @@ const Calc = (() => {
     return { count, compUsed, exclUsed };
   }
 
-  // 구성 인원만 있을 때: 해당 구성 안에서 k명의 최소·최대 단가 합
+  function takeGroups(groups, count) {
+    const selected = [];
+    for (const group of groups) {
+      if (count === 0) break;
+      const taken = Math.min(group.count, count);
+      selected.push({ unit: group.unit, count: taken });
+      count -= taken;
+    }
+    return selected;
+  }
+
+  function sumCappedUnits(units, caps) {
+    let unitIndex = 0, capIndex = 0, total = 0;
+    let unitLeft = units[0]?.count, capLeft = caps[0]?.count;
+    while (unitIndex < units.length && capIndex < caps.length) {
+      const count = Math.min(unitLeft, capLeft);
+      total += count * Math.min(units[unitIndex].unit, caps[capIndex].unit);
+      unitLeft -= count;
+      capLeft -= count;
+      if (unitLeft === 0) unitLeft = units[++unitIndex]?.count;
+      if (capLeft === 0) capLeft = caps[++capIndex]?.count;
+    }
+    return total;
+  }
+
+  const byUnit = (a, b) => a.unit - b.unit;
+  function incentiveRange(d, comp, wages) {
+    const groups = Object.entries(CONFIG.unit);
+    const units = comp && groups.filter(([id]) => comp[id] > 0)
+      .map(([id, unit]) => ({ unit, count: comp[id] })).sort(byUnit);
+    const minUnits = units || [{ unit: Math.min(...Object.values(CONFIG.unit)), count: d }];
+    const maxUnits = units ? units.slice().reverse() : [{ unit: Math.max(...Object.values(CONFIG.unit)), count: d }];
+    const caps = wages.map(({ count, wage }) => ({
+      count, unit: Math.floor(wage * 3 / 5000) * 1000
+    })).sort(byUnit);
+    const unknown = d - wages.reduce((sum, group) => sum + group.count, 0);
+    if (unknown > 0) caps.push({ count: unknown, unit: Infinity });
+    const maxCaps = caps.slice().reverse();
+
+    // 개인별 단가와 임금 상한을 연결할 정보가 없으므로 가능한 조합의 양끝을 계산한다.
+    return k => ({
+      min: sumCappedUnits(takeGroups(minUnits, k), takeGroups(caps, k).reverse()),
+      max: sumCappedUnits(takeGroups(maxUnits, k), takeGroups(maxCaps, k))
+    });
+  }
+
   function compSum(comp, k) {
-    const list = [];
-    TYPES.forEach(t => { for (let i = 0; i < comp[t]; i++) list.push(CONFIG.unit[t]); });
-    list.sort((a, b) => a - b);
-    const s = a => a.reduce((x, y) => x + y, 0);
-    return { min: s(list.slice(0, k)), max: s(list.slice(list.length - k)) };
+    const d = Object.keys(CONFIG.unit).reduce((sum, id) => sum + comp[id], 0);
+    return incentiveRange(d, comp, [])(k);
+  }
+
+  const validWageValue = value => Number.isSafeInteger(value) && value >= 0;
+  function validateWages(wages, d) {
+    const errors = [];
+    let count = 0;
+    for (const group of wages) {
+      if (group.count !== null && !validWageValue(group.count)) {
+        errors.push({ f: group.id, msg: '추가 입력 인원은 0 이상의 정수로 입력하십시오.', easy: '추가 입력 인원은 0이나 그보다 큰 자연수로 넣어 주세요.' });
+      } else {
+        count += group.count || 0;
+      }
+      if (group.id === 'otherCount' && group.wage === null && group.count > 0) {
+        errors.push({ f: 'otherWage', msg: '기타 인원의 1인 월급을 입력하십시오.', easy: '기타에 넣은 사람의 한 달 월급을 써 주세요.' });
+      } else if (group.id === 'otherCount' && group.wage !== null && !validWageValue(group.wage)) {
+        errors.push({ f: 'otherWage', msg: '기타 1인 월급은 원 단위의 0 이상의 정수로 입력하십시오.', easy: '기타 월급은 원 단위로 쓰고, 0이나 그보다 큰 자연수로 넣어 주세요.' });
+      }
+    }
+    if (validWageValue(d) && count > d) {
+      errors.push({ f: 'wages', msg: `추가 입력 인원 합계(${count}명)는 장애인 근로자 수(${d}명)를 넘을 수 없습니다.`, easy: `추가 입력에 쓴 사람(${count}명)이 위에 쓴 장애인 노동자(${d}명)보다 많아요.` });
+    }
+    return errors;
   }
 
   // ── 입력 검증 (msg: 표준 문장, easy: 쉬운 문장)
@@ -306,7 +407,8 @@ const Calc = (() => {
     else if (!nn(inp.n)) e.push({ f: 'n', msg: '상시근로자 수는 0 이상의 정수로 입력하십시오.', easy: '일하는 사람 수는 0이나 그보다 큰 자연수로 넣어 주세요.' });
     if (inp.d == null) e.push({ f: 'd', msg: '장려금 산정 대상 장애인 근로자 수를 입력하십시오.', easy: '장애인 노동자 수를 넣어 주세요.' });
     else if (!nn(inp.d)) e.push({ f: 'd', msg: '장애인 근로자 수는 0 이상의 정수로 입력하십시오.', easy: '장애인 노동자 수는 0이나 그보다 큰 자연수로 넣어 주세요.' });
-    if (e.length) return e;
+    const wages = validateWages(inp.wages || [], inp.d);
+    if (e.length) return e.concat(wages);
     const ex = inp.excl ? inp.excl.sev + inp.excl.mild : 0;
     if (inp.d + ex > inp.n) e.push({ f: 'd', msg: `장애인 근로자 수(산정 제외자 포함 ${inp.d + ex}명)가 상시근로자 수(${inp.n}명)보다 많습니다.`, easy: `장애인 노동자 수(장려금 계산에서 뺀 사람 포함 ${inp.d + ex}명)가 일하는 사람 수(${inp.n}명)보다 많아요.` });
     if (inp.comp) {
@@ -314,7 +416,7 @@ const Calc = (() => {
       if (s !== inp.d) e.push({ f: 'sevM', msg: `장애정도·성별 구성 합계(${s}명)가 장애인 근로자 수(${inp.d}명)와 다릅니다.`, easy: `네 칸을 더한 수(${s}명)가 장애인 노동자 수(${inp.d}명)와 달라요.` });
       if ((c.u60 || 0) > c.sevM + c.sevF) e.push({ f: 'u60', msg: '월 60시간 미만 중증 인원이 중증 인원 합계보다 많습니다.', easy: '60시간 안 되게 일하는 중증장애인 수가 중증장애인 전체 수보다 많아요.' });
     }
-    return e;
+    return e.concat(wages);
   }
 
   // ── 전체 계산
@@ -332,11 +434,10 @@ const Calc = (() => {
       out.years[y] = { rate: CONFIG.rate[y], obligation: ob, base, pay, status,
         levy: status === 'short' && n >= CONFIG.levyThreshold };
     }
-    // 금액 정밀도: 필수 입력만(단가 최소~최대 범위) / 구성 입력(구성 안의 범위)
-    const level = inp.comp ? 'comp' : 'basic';
-    out.level = level;
-    const us = Object.values(CONFIG.unit), uMin = Math.min(...us), uMax = Math.max(...us);
-    const range = k => level === 'basic' ? { min: k * uMin, max: k * uMax } : compSum(inp.comp, k);
+    out.level = inp.comp ? 'comp' : 'basic';
+    const wages = (inp.wages || []).filter(group => group.count > 0);
+    out.wageCount = wages.reduce((sum, group) => sum + group.count, 0);
+    const range = incentiveRange(d, inp.comp, wages);
     out.change = {};
     for (const y of CONFIG.years) {
       if (y === 2026) continue;
@@ -353,7 +454,7 @@ const Calc = (() => {
     return out;
   }
 
-  return { CONFIG, obligation, baseCount, payCount, countedForObligation, compSum, validate, run };
+  return { CONFIG, obligation, baseCount, payCount, countedForObligation, compSum, validWageValue, validateWages, validate, run };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;
 
@@ -397,8 +498,36 @@ document.querySelectorAll('[data-ez]').forEach(b => b.addEventListener('click', 
 
 // 입력 읽기
 const num = id => { const v = $(id).value.trim(); return v === '' ? null : Number(v); };
+const wagePresets = Object.entries(C.CONFIG.weeklyWage).map(([hours, wage]) => ({ id: 'wage' + hours, wage }));
+const wageFields = [...wagePresets.map(group => group.id), 'otherCount', 'otherWage'];
+for (const { id, wage } of wagePresets) $(id + '-unit').textContent = '1인 월 ' + won(wage);
+const wageNum = id => $(id).validity.badInput ? NaN : num(id);
+function readWages() {
+  return [
+    ...wagePresets.map(group => ({ ...group, count: wageNum(group.id) })),
+    { id: 'otherCount', count: wageNum('otherCount'), wage: wageNum('otherWage') }
+  ];
+}
+function renderWageTotals() {
+  const wages = readWages();
+  let total = 0n, hasSubtotal = false;
+  for (const { id, count, wage } of wages) {
+    const subtotal = $(id + '-sum');
+    const show = C.validWageValue(count) && count > 0 && C.validWageValue(wage);
+    subtotal.hidden = !show;
+    if (show) {
+      const amount = BigInt(count) * BigInt(wage);
+      subtotal.textContent = '월 소계 ' + won(amount);
+      total += amount;
+      hasSubtotal = true;
+    }
+  }
+  const showTotal = hasSubtotal && C.validateWages(wages).length === 0;
+  $('wages-total').hidden = !showTotal;
+  $('wages-total-value').value = showTotal ? won(total) : '';
+}
 function read() {
-  const inp = { n: num('n'), d: num('d') };
+  const inp = { n: num('n'), d: num('d'), wages: readWages() };
   const cf = ['sevM', 'sevF', 'mildM', 'mildF'];
   if (cf.some(k => num(k) != null)) {
     inp.comp = {}; cf.forEach(k => inp.comp[k] = num(k) || 0); inp.comp.u60 = num('u60') || 0;
@@ -410,18 +539,36 @@ function badInts() {
   return ['sevM', 'sevF', 'mildM', 'mildF', 'u60', 'exSev', 'exMild'].filter(k => { const v = num(k); return v != null && !(Number.isInteger(v) && v >= 0); });
 }
 function showErr(errs) {
-  ['n', 'd'].forEach(f => { $(f).removeAttribute('aria-invalid'); $(f + '-e').hidden = true; });
-  $('c-e').hidden = true;
+  ['n', 'd', ...wageFields].forEach(f => $(f).removeAttribute('aria-invalid'));
+  ['n', 'd', 'c', 'wages'].forEach(f => { $(f + '-e').hidden = true; });
+  const wageErrors = new Map();
   for (const e of errs) {
+    if (e.f === 'wages' || wageFields.includes(e.f)) {
+      if (e.f !== 'wages') $(e.f).setAttribute('aria-invalid', 'true');
+      wageErrors.set(e.msg, e.easy);
+      continue;
+    }
     const f = e.f === 'n' || e.f === 'd' ? e.f : 'c';
     if (f !== 'c') $(f).setAttribute('aria-invalid', 'true');
     const el = $(f + '-e'); el.innerHTML = se(esc(e.msg), esc(e.easy)); el.hidden = false;
   }
+  if (wageErrors.size) {
+    const messages = [...wageErrors];
+    $('wages-e').innerHTML = se(messages.map(([s]) => esc(s)).join('<br>'), messages.map(([, e]) => esc(e)).join('<br>'));
+    $('wages-e').hidden = false;
+  }
+}
+function showEmptyResult() {
+  $('res').innerHTML = `<div class="empty">${pair('필수 입력 두 칸(상시근로자 수, 장애인 근로자 수)을 채우면 결과가 여기에 표시됩니다.', '위의 두 칸에 숫자를 넣으면 여기에 결과가 나와요.')}</div>`;
 }
 
 function render() {
   const inp = read();
-  if (inp.n == null && inp.d == null) { showErr([]); return null; }
+  if (inp.n == null && inp.d == null) {
+    showErr(C.validateWages(inp.wages, inp.d));
+    showEmptyResult();
+    return null;
+  }
   const r = C.run(inp);
   const errs = (r.errors || []).slice();
   if (badInts().length) errs.push({ f: 'c', msg: '선택 입력 칸에는 0 이상의 정수만 넣을 수 있습니다.', easy: '더 넣는 칸에는 0이나 그보다 큰 자연수만 넣을 수 있어요.' });
@@ -445,6 +592,9 @@ function render() {
       ? `2027년 장려금 기준인원(${y1.base}명)과 지급인원(${y1.pay}명)은 2026년과 같아 월 장려금액에 변동이 없습니다.`
       : `2027년 장려금 기준인원은 ${y0.base}명에서 ${y1.base}명이 되지만, 장려금 지급인원(${y0.pay}명)과 월 장려금액은 변동이 없습니다.`;
     e = '2027년에도 장려금 받는 사람 수는 그대로예요.';
+  } else if (ch.max === 0) {
+    s = `2027년 장려금 지급인원은 ${y0.pay}명에서 ${y1.pay}명으로 줄어들며, 월 장려금액은 그대로입니다.`;
+    e = '2027년에는 장려금을 계산하는 사람 수가 줄고, 한 달 장려금은 그대로예요.';
   } else {
     s = `2027년 장려금 지급인원은 ${y0.pay}명에서 ${y1.pay}명으로 ${ch.k}명 줄어, 월 장려금이 ${amt} 감소할 것으로 추정됩니다(연 환산 ${rng(ch.annualMin, ch.annualMax, won)}).`;
     e = `2027년에는 장려금 받는 사람이 ${ch.k}명 줄어요. 한 달에 ${amtE} 덜 받을 수 있어요.`;
@@ -452,7 +602,7 @@ function render() {
   const live = { s, e };
   html += `<div class="hero">
     <p class="big" aria-hidden="true">${y0.pay}명 → ${y1.pay}명 <small>${se('장려금 지급인원(2026→2027)', '장려금 받는 사람(2026→2027)')}</small></p>
-    ${ch.k > 0 ? `<p class="big amt" aria-hidden="true">월 −${rngW(ch.min, ch.max, won)}</p>` : ''}
+    ${ch.max > 0 ? `<p class="big amt" aria-hidden="true">월 −${rngW(ch.min, ch.max, won)}</p>` : ''}
     ${pair(s, e)}
   </div>`;
 
@@ -460,7 +610,10 @@ function render() {
   const yl = y => `${y}년${y === C.CONFIG.refYear ? '(참고)' : ''}`;
   const yTable = rows => `<table class="stack"><thead><tr><th scope="col">${se('항목', '무엇을 보나요')}</th>${Y.map(y => `<th scope="col">${yl(y)}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(([h, f]) => `<tr><th scope="row">${h}</th>${Y.map(y => `<td data-l="${yl(y)}"><span class="v">${f(y)}</span></td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  const tot = {
+  const tot = r.wageCount ? [
+    '대표 월 1개월 기준 총액이며, 입력한 인원의 월급 상한을 반영했습니다.',
+    '한 달 기준이에요. 월급을 넣은 사람은 월급에 따라 장려금이 줄 수 있어요.'
+  ] : {
     basic: ['대표 월 1개월 기준 총액이며, 필수 입력만으로는 사람별 지급단가(35만~90만 원)를 알 수 없어 범위로 표시합니다.', '한 달 기준이에요. 한 사람당 장려금이 35만~90만 원으로 달라서 범위로 보여 줘요.'],
     comp: ['대표 월 1개월 기준 총액이며, 입력한 장애정도·성별 구성에 따른 지급단가 범위로 표시합니다.', '한 달 기준이에요. 넣은 구성에 맞춰 범위를 좁혔어요.']
   }[r.level];
@@ -472,7 +625,7 @@ function render() {
   const obTxt = y => r.years[y].obligation == null ? '의무 없음' : r.years[y].obligation + '명';
   const stTxt = y => { const o = r.years[y]; if (o.status == null) return se('해당 없음', '해당 없어요');
     return o.status === 'met' ? `<span class="st-met">${se('이행', '지켰어요')}</span>` : `<span class="st-short">${se(`미달(${o.obligation - r.counted.count}명 부족)`, `모자라요(${o.obligation - r.counted.count}명)`)}</span>`; };
-  const chTxt = y => y === 2026 ? se('기준', '기준') : (r.change[y].k === 0 ? se('변동 없음', '그대로') : `−${rngW(r.change[y].min, r.change[y].max, won)}`);
+  const chTxt = y => y === 2026 ? se('기준', '기준') : (r.change[y].max === 0 ? se('변동 없음', '그대로') : `−${rngW(r.change[y].min, r.change[y].max, won)}`);
   html += `<h3>${se('연도별 비교', '해마다 비교')}</h3>` + yTable([
     [se('의무고용률', '고용해야 하는 비율'), y => pct(y)],
     [se('고용의무 인원', '꼭 고용해야 하는 사람 수'), obTxt],
@@ -483,21 +636,26 @@ function render() {
   ]);
 
   // 3. 금액 상세
-  const lv = {
+  const lv = r.wageCount ? [
+    `월급 상한 반영 인원 ${r.wageCount}명`,
+    `${r.wageCount}명의 월급을 계산에 넣었어요.`
+  ] : {
     basic: ['정밀도: 필수 입력만(넓은 범위)', '필수 두 칸만 넣어서 금액을 넓은 범위로 보여 줘요.'],
     comp: ['정밀도: 장애정도·성별 구성 입력(범위 축소)', '중증·경증, 남자·여자 수를 넣어서 범위가 좁아졌어요.']
   }[r.level];
   html += `<h3>${se('장려금 금액', '장려금은 얼마나 바뀌나요')}</h3><div class="box">`;
   html += `<div class="pair"><p class="s"><b>${lv[0]}</b></p><p class="e"><b>${lv[1]}</b></p></div>`;
-  if (ch.k > 0) {
+  if (ch.max > 0) {
     html += pair(`월 감소액은 ${amt}, 연 환산(12개월 같은 상태 가정)은 ${rng(ch.annualMin, ch.annualMax, won)}입니다.`,
       `한 달에 ${amtE}, 1년이면 ${rng(ch.annualMin, ch.annualMax, man)} 줄어들 수 있어요.`);
   } else html += pair('2027년 월 장려금 감소는 없습니다.', '2027년에 장려금이 줄지 않아요.');
-  if (r.change[2029].k > 0) html += `<div class="note">${pair(
+  if (r.change[2029].max > 0) html += `<div class="note">${pair(
     `참고: 2029년(3.5%)에는 2026년보다 지급인원 ${r.change[2029].k}명 감소, 월 ${rng(r.change[2029].min, r.change[2029].max, won)} 감소 추정.`,
     `참고로 2029년(3.5%)에는 2026년보다 장려금 받는 사람이 ${r.change[2029].k}명 줄고, 한 달에 ${rng(r.change[2029].min, r.change[2029].max, man)} 줄어들 것 같아요.`)}</div>`;
-  html += pair('단시간 근로자나 저임금 근로자는 지급단가가 월임금의 60%로 제한되어 실제 감소액이 이보다 낮을 수 있습니다. ' + (r.level === 'basic' ? '선택 1단계(장애정도·성별 구성)를 넣으면 범위가 좁아집니다. ' : '') + `사업장의 장애인 명부와 임금대장으로 정확한 금액을 보려면 ${extLink}을 이용하십시오.`,
-    '일하는 시간이 짧거나 월급이 적은 사람은 장려금이 더 적어서, 줄어드는 돈도 이보다 적을 수 있어요. ' + (r.level === 'basic' ? '더 넣기 1(중증·경증, 남자·여자 수)을 넣으면 범위가 좁아져요. ' : '') + `우리 회사 장애인 명단과 월급으로 정확한 금액을 보려면 ${extLink}에서 계산해 보세요.`);
+  if (r.wageCount < inp.d) html += pair('월급을 입력하지 않은 인원은 기본 지급단가를 적용합니다. 월임금의 60% 상한에 따라 실제 금액이 더 낮을 수 있습니다.',
+    '월급을 넣지 않은 사람은 기본 장려금으로 계산해요. 월급의 60%까지만 받을 수 있어서 실제 장려금은 더 적을 수 있어요.');
+  html += pair((r.level === 'basic' ? '1단계(장애정도·성별 구성)를 입력하면 인원 구성에 따른 지급단가를 반영합니다. ' : '') + `사업장의 장애인 명부와 임금대장으로 정확한 금액을 보려면 ${extLink}을 이용하십시오.`,
+    (r.level === 'basic' ? '1단계에 중증·경증, 남자·여자 수를 넣으면 사람마다 다른 장려금을 계산에 써요. ' : '') + `우리 회사 장애인 명단과 월급으로 정확한 금액을 보려면 ${extLink}에서 계산해 보세요.`);
   html += `<div class="note">${pair('2027년 지급단가 개정 고시가 확인되지 않아 2026년 단가로 추정했습니다.', '2027년 한 사람당 금액이 바뀌었는지 아직 확인이 안 돼서, 2026년 금액으로 계산했어요.')}</div></div>`;
 
   // 4. 고용의무
@@ -516,10 +674,10 @@ function render() {
     html += `</div>`;
   }
   const nt = [];
-  if (!r.counted.compUsed) nt.push(['중증장애인은 2명으로 세므로 실제 이행 인원은 더 많을 수 있습니다. 선택 1단계 구성을 입력하면 반영됩니다.', '중증장애인은 2명으로 세니까 실제로는 더 많이 고용한 것일 수 있어요. 더 넣기 1을 채우면 계산에 들어가요.']);
-  if (!r.counted.exclUsed) nt.push(['장려금 산정 제외자가 있으면 실제 고용 인원은 더 많을 수 있습니다. 선택 1-2에 입력하면 반영됩니다.', '장려금 계산에서 뺀 장애인이 있으면 실제로 고용한 사람은 더 많을 수 있어요. 더 넣기 1-2를 채우면 계산에 들어가요.']);
+  if (!r.counted.compUsed) nt.push(['중증장애인은 2명으로 세므로 실제 이행 인원은 더 많을 수 있습니다. 1단계 구성을 입력하면 반영됩니다.', '중증장애인은 2명으로 세니까 실제로는 더 많이 고용한 것일 수 있어요. 1단계를 채우면 계산에 들어가요.']);
+  if (!r.counted.exclUsed) nt.push(['장려금 산정 제외자가 있으면 실제 고용 인원은 더 많을 수 있습니다. 2단계에 입력하면 반영됩니다.', '장려금 계산에서 뺀 장애인이 있으면 실제로 고용한 사람은 더 많을 수 있어요. 2단계를 채우면 계산에 들어가요.']);
   if (r.counted.exclUsed && inp.excl.sev > 0) nt.push(['산정 제외자 중 중증장애인은 2명으로 셌습니다. 그중 월 60시간 미만인 사람은 1명으로 세야 하므로 실제 산입 인원은 더 적을 수 있습니다.', '뺀 중증장애인은 2명으로 셌어요. 그중에 한 달 60시간 안 되게 일하는 사람은 1명으로만 세야 해서, 실제로는 세어지는 사람이 더 적을 수 있어요.']);
-  if (!inp.comp && num('u60') != null) nt.push(['월 60시간 미만 중증 인원은 장애정도·성별 구성을 함께 입력해야 반영됩니다.', '60시간 안 되게 일하는 중증 인원은 더 넣기 1의 네 칸을 같이 채워야 계산에 들어가요.']);
+  if (!inp.comp && num('u60') != null) nt.push(['월 60시간 미만 중증 인원은 장애정도·성별 구성을 함께 입력해야 반영됩니다.', '60시간 안 되게 일하는 중증 인원은 1단계의 네 칸을 같이 채워야 계산에 들어가요.']);
   nt.push(['고용의무 이행은 원래 연평균 인원으로 판단하므로, 이 결과는 대표 월 기준 근사치입니다.', '실제로는 1년 평균으로 따져서, 이 결과와 조금 다를 수 있어요.']);
   html += nt.map(([a, b]) => `<div class="note">${pair(a, b)}</div>`).join('');
 
@@ -538,24 +696,28 @@ document.querySelectorAll('#f input[type=number]').forEach(i => { i.enterKeyHint
 
 let timer;
 function schedule() { clearTimeout(timer); timer = setTimeout(() => { const m = render(); if (m != null) { lastMsg = m; say(m); } }, 700); }
+$('wages').addEventListener('input', renderWageTotals);
 $('f').addEventListener('input', schedule);
 $('f').addEventListener('submit', e => {
   e.preventDefault(); clearTimeout(timer);
   const m = render();
-  if (m == null) { showErr([{ f: 'n', msg: '상시근로자 수를 입력하십시오.', easy: '일하는 사람 수를 넣어 주세요.' }, { f: 'd', msg: '장려금 산정 대상 장애인 근로자 수를 입력하십시오.', easy: '장애인 노동자 수를 넣어 주세요.' }]); $('n').focus(); return; }
+  if (m == null) { showErr([{ f: 'n', msg: '상시근로자 수를 입력하십시오.', easy: '일하는 사람 수를 넣어 주세요.' }, { f: 'd', msg: '장려금 산정 대상 장애인 근로자 수를 입력하십시오.', easy: '장애인 노동자 수를 넣어 주세요.' }, ...C.validateWages(readWages())]); $('n').focus(); return; }
   lastMsg = m; say(m); $('h-out').focus();
 });
 $('ex').addEventListener('click', () => {
+  clearTimeout(timer);
+  $('f').reset(); renderWageTotals();
   const v = { n: 61, d: 3, sevM: 0, sevF: 1, mildM: 1, mildF: 1, u60: 0, exSev: '', exMild: '' };
   Object.entries(v).forEach(([k, x]) => $(k).value = x);
   $('s1').open = true;
   const m = render(); say({ s: '예시 값을 넣었습니다. ' + (m ? m.s : ''), e: '예시 숫자를 넣었어요. ' + (m ? m.e : '') });
 });
 $('clr').addEventListener('click', () => {
-  $('f').reset(); showErr([]);
-  $('res').innerHTML = `<div class="empty">${pair('필수 입력 두 칸(상시근로자 수, 장애인 근로자 수)을 채우면 결과가 여기에 표시됩니다.', '위의 두 칸에 숫자를 넣으면 여기에 결과가 나와요.')}</div>`;
+  clearTimeout(timer);
+  $('f').reset(); renderWageTotals(); showErr([]); showEmptyResult();
   say({ s: '입력을 모두 지웠습니다.', e: '넣은 숫자를 모두 지웠어요.' }); $('n').focus();
 });
+renderWageTotals();
   // 하단 계산 기준 목록의 금액도 한 덩어리로
   document.querySelectorAll('footer li').forEach(li => { li.innerHTML = nbAmt(li.innerHTML); });
 }
